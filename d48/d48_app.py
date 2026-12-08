@@ -19,5 +19,9 @@ def about():
 def result():
     data = analyze()
     return render_template("result.html", title="판독 결과", data=data)
+"""
+title, data는 result.html로 넘어가서 {{ title }} , 
+{{ data.result }} , {{ data.detail }}로 사용했습니다.
+"""
 
 app.run(debug=True)
