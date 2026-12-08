@@ -1,4 +1,4 @@
-from flask import Flask, rendr_template, render_template
+from flask import Flask, render_template
 from d48_analyzer import analyze
 
 
@@ -19,3 +19,5 @@ def about():
 def result():
     data = analyze()
     return render_template("result.html", title="판독 결과", data=data)
+
+app.run(debug=True)
