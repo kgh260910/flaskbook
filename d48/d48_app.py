@@ -1,5 +1,5 @@
 from flask import Flask, render_template
-from d48_analyzer import analyze
+from d48.d48_analyzer import analyze
 
 
 app = Flask(__name__)
