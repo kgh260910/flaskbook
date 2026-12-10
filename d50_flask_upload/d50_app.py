@@ -1,4 +1,5 @@
 # d50_app.py
+import base64
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -59,10 +60,12 @@ def result():
             image_path = Path(folder) / "photo"
             photo.save(image_path)
             data = analyze(image_path)
+            image_data = base64.b64encode(image_path.read_bytes()).decode("ascii")
+            image_mime = "image/png" if Path(photo.filename).suffix.lower() == ".png" else "image/jpeg"
     except InvalidPhoto as error:
         return render_template("upload.html", title="사진 올리기", error=str(error)), 400
 
-    return render_template("result.html", title="판독 결과", data=data)
+    return render_template("result.html", title="판독 결과", data=data, image_data=image_data, image_mime=image_mime)
 
 
 if __name__ == "__main__":
