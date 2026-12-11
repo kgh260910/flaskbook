@@ -1,5 +1,6 @@
 # d51_analyzer.py
 import csv
+import time
 from pathlib import Path
 
 import mediapipe as mp
@@ -72,3 +73,13 @@ def read_records():
             }
             rows.append(row)
     return rows
+
+
+def save_event(result):
+    """현재 시각·카메라 이름표·판독 이름을 CSV에 한 줄 추가한다."""
+    with CSV_PATH.open("a", newline="", encoding="utf-8-sig") as csv_file:
+        csv.writer(csv_file).writerow([time.strftime("%H:%M:%S"), "cam1", result])
+
+
+if not CSV_PATH.exists():
+    CSV_PATH.touch()

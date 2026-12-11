@@ -1,11 +1,10 @@
 # d51_app.py
-import base64
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from flask import Flask, render_template, request
 
-from d51_analyzer import InvalidPhoto, analyze, read_records
+from d51_analyzer import InvalidPhoto, analyze, read_records, save_event
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
@@ -46,7 +45,7 @@ def result():
         return render_template("result.html", title="판독 결과")
 
     """/upload로부터 method="post"를 받을 경우
-        첫번째 if분기를 무시하고 이 아래부터 코드를 읽게됩니다."""
+            첫번째 if분기를 무시하고 이 아래부터 코드를 읽게됩니다."""
 
     """사진이 없거나 허용된 확장자가 아닐 경우 upload.html로 보냅니다."""
     photo = request.files.get("image")
@@ -64,12 +63,13 @@ def result():
             image_path = Path(folder) / "photo"
             photo.save(image_path)
             data = analyze(image_path)
-            image_data = base64.b64encode(image_path.read_bytes()).decode("ascii")
-            image_mime = "image/png" if Path(photo.filename).suffix.lower() == ".png" else "image/jpeg"
     except InvalidPhoto as error:
         return render_template("upload.html", title="사진 올리기", error=str(error)), 400
 
-    return render_template("result.html", title="판독 결과", data=data, image_data=image_data, image_mime=image_mime)
+    if data["result"] != "판독 불가":
+        save_event(data["result"])
+
+    return render_template("result.html", title="판독 결과", data=data)
 
 
 if __name__ == "__main__":
