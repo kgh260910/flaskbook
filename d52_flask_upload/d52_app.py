@@ -81,7 +81,7 @@ def api_records():
         records.append({
             "time": row["time"],
             "camera": row["camera"],
-            "result": row["result"],
+            "result": row["value"],
                        })
     return jsonify(records)
 
