@@ -3,8 +3,8 @@
 ## 준비
 
 - 배포된 `code/`를 작업 폴더로 복사하고 PyCharm에서 그 작업 폴더를 엽니다. 작업 폴더 안의 `events.csv`를 실습 전에 따로 복사해 원본 세 줄을 보관합니다.
-- 수업 Python에 D50에서 쓴 Flask·MediaPipe·NumPy·Pillow가 있는지 확인합니다. D46의 `hand_landmarker.task`를 `d51_app.py`와 `d51_analyzer.py`가 있는 폴더로 복사합니다. 모델은 배포 코드에 별도로 들어 있지 않습니다.
-- 기존 수업 서버를 먼저 정지하고 `d51_app.py`를 Run합니다. 홈 주소는 `http://127.0.0.1:5050/`입니다.
+- 수업 Python에 D50에서 쓴 Flask·MediaPipe·NumPy·Pillow가 있는지 확인합니다. D46의 `hand_landmarker.task`를 `d52_app.py`와 `d51_analyzer.py`가 있는 폴더로 복사합니다. 모델은 배포 코드에 별도로 들어 있지 않습니다.
+- 기존 수업 서버를 먼저 정지하고 `d52_app.py`를 Run합니다. 홈 주소는 `http://127.0.0.1:5050/`입니다.
 
 ## 확인
 
