@@ -11,6 +11,7 @@
   <h1>{{ title }}</h1>
   {% if data %}
   <p>판독: {{ data.result }}</p>
+  <img src="data:{{ image_mime }};base64,{{ image_data }}" alt="Uploaded photo" style="max-width: 100%; height: auto;">
   <p class="detail">설명: {{ data.detail }}</p>
   {% else %}
   <p>사진을 올리면 여기에 판독 결과를 보여 줍니다.</p>
