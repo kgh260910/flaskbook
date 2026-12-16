@@ -5,7 +5,7 @@ import cv2
 from flask import Flask, Response, render_template
 
 app = Flask(__name__)
-VIDEO_PATH = path(__file__).parent / "assets" / "lesson.mp4"
+VIDEO_PATH = Path(__file__).parent / "assets" / "lesson.mp4"
 
 
 def video_frames(capture):
@@ -29,6 +29,11 @@ def video_frames(capture):
             + jpeg
             + b"\r\n"
         )
+
+        if fps > 0:
+            time.sleep(1 / fps)
+
+    yield b"\r\n"
 
 @app.route("/")
 def home():
