@@ -81,7 +81,7 @@ def api_records():
         records.append({
             "time": row["time"],
             "camera": row["camera"],
-            "result": row["result"],
+            "result": row["value"],
                        })
     return jsonify(records)
 
@@ -93,9 +93,6 @@ def api_analyze():
     except InvalidPhoto as error:
         return jsonify(error=str(error)), 400
     return jsonify(data), 200
-
-
-
 
 
 if __name__ == "__main__":
