@@ -3,7 +3,7 @@ from flask import Flask, Response, render_template
 
 app = Flask(__name__)
 STREAM_URL = "http://{address}/stream" # d43에서 쓴 보드 영상 주소, {address} 자리에 IP가 들어간다
-cameras = {"내 카메라": "192.168.1.191"} # 이름 -> 보드 IP. 내 보드의 IP로 바꾼다.
+cameras = {"DW Camera": "192.168.1.46"} # 이름 -> 보드 IP. 내 보드의 IP로 바꾼다.
 
 
 def video_frames(capture):

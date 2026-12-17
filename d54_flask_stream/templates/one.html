@@ -11,19 +11,141 @@
     .shell { max-width: 900px; margin: auto; padding: 28px 24px; }
     h1 { margin: 0 0 20px; font-size: 32px; letter-spacing: -.04em; }
     .camera { margin: 0 0 20px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
-    .camera img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: #182630; }
-    figcaption { padding: 10px 14px; font-weight: 650; }
+    .view {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 5 / 3; /* 세로 절반 크기 유지 (원래 크기는 4 / 3) */
+      background: #182630;
+    }
+    .camera img,
+    .camera canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover; /* 여백 없이 화면에 꽉 차도록 변경 */
+      background: #182630;
+    }
+    .camera canvas { display: none; }
+    .stream-time {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      padding: 5px 9px;
+      border-radius: 6px;
+      background: rgb(0 0 0 / 70%);
+      color: white;
+      font: 600 14px/1.2 ui-monospace, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    figcaption {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      font-weight: 650;
+    }
+    .toggle-btn {
+      padding: 6px 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      color: var(--text);
+      font: 600 14px/1.2 system-ui, sans-serif;
+      cursor: pointer;
+    }
+    .toggle-btn:hover { background: var(--paper); }
+    .toggle-btn.is-paused { background: #17283b; color: white; border-color: #17283b; }
   </style>
 </head>
 <body>
 <div class="shell">
-  <h1>등록된 카메라</h1>
+  <h3>실시간 영상</h3>
   {% for name in names %}
     <figure class="camera">
-      <img src="/video/{{ name }}" alt="{{ name }}">
-      <figcaption>{{ name }}</figcaption>
+      <div class="view">
+        <img src="/video/{{ name }}" data-src="/video/{{ name }}" alt="{{ name }}">
+        <canvas></canvas>
+        <span class="stream-time" aria-label="스트리밍 경과 시간">00:00:00</span>
+      </div>
+      <figcaption>
+        <span>{{ name }}</span>
+        <button type="button" class="toggle-btn" onclick="toggleCamera(this)">일시정지</button>
+      </figcaption>
     </figure>
   {% endfor %}
 </div>
+
+<script>
+  function formatElapsed(totalSeconds) {
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+    return [hours, minutes, seconds]
+      .map(value => String(value).padStart(2, '0'))
+      .join(':');
+  }
+
+  document.querySelectorAll('.camera').forEach(figure => {
+    const timer = figure.querySelector('.stream-time');
+    const startedAt = Date.now();
+    let pausedAt = null;
+    let pausedDuration = 0;
+
+    function updateTimer() {
+      const now = pausedAt ?? Date.now();
+      const elapsedSeconds = Math.floor((now - startedAt - pausedDuration) / 1000);
+      timer.textContent = formatElapsed(elapsedSeconds);
+    }
+
+    figure.updateStreamTimer = isPaused => {
+      if (isPaused && pausedAt === null) {
+        pausedAt = Date.now();
+      } else if (!isPaused && pausedAt !== null) {
+        pausedDuration += Date.now() - pausedAt;
+        pausedAt = null;
+      }
+      updateTimer();
+    };
+
+    updateTimer();
+    window.setInterval(updateTimer, 1000);
+  });
+
+  function toggleCamera(btn) {
+    const figure = btn.closest('.camera');
+    const img = figure.querySelector('img');
+    const canvas = figure.querySelector('canvas');
+    const isPaused = btn.classList.contains('is-paused');
+
+    if (!isPaused) {
+      figure.updateStreamTimer(true);
+      // 현재 프레임을 canvas에 복사 (영상이 로드된 경우)
+      if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+      }
+      // 무조건 img를 숨겨 깨진 이미지 아이콘이 뜨지 않게 처리
+      img.style.display = 'none';
+      img.removeAttribute('src');
+      canvas.style.display = 'block';
+
+      btn.textContent = '재생';
+      btn.classList.add('is-paused');
+    } else {
+      figure.updateStreamTimer(false);
+      // 스트림 다시 연결
+      const baseSrc = img.dataset.src;
+      canvas.style.display = 'none';
+      img.style.display = 'block';
+      img.src = `${baseSrc}?t=${Date.now()}`;
+
+      btn.textContent = '일시정지';
+      btn.classList.remove('is-paused');
+    }
+  }
+</script>
 </body>
 </html>
