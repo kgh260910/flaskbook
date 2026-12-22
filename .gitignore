@@ -9,7 +9,7 @@
 /dataSources/
 /dataSources.local.xml
 
-.mp4
-/assets
-/uploads
-.zip
+*.mp4
+assets/
+/uploads/
+*.zip

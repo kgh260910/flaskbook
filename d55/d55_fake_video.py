@@ -1,5 +1,6 @@
-# d55_fake_video.py : assets 폴더의 MP4 세 개를 가짜 카메라처럼 반복 송출한다.
-# 127.0.0.1:8101~8103의 /stream으로 640x360 JPEG를 초당 약 10장 보낸다.
+# d55_fake_video.py : assets 폴더의 MP4 세 개를 가짜 카메라 여섯 대로 반복 송출한다.
+# 127.0.0.1:8101~8103 과 127.0.0.2:8101~8103 의 /stream 으로 640x360 JPEG를 초당 약 10장 보낸다.
+# 같은 영상이 두 주소에서 나오므로 app1에 주소 여섯 개를 따로 등록해 실습한다.
 # small_ 파일이 있으면 우선 사용한다. 다른 가짜 카메라를 정지한 뒤 이 파일을 Run 한다.
 from pathlib import Path
 import math
@@ -17,6 +18,7 @@ VIDEOS = [
 ]
 SIZE = (640, 360)
 FPS = 10
+HOSTS = ["127.0.0.1", "127.0.0.2"]  # 두 번째 주소는 같은 PC의 추가 가짜 IP
 
 
 def video_frames(path):
@@ -63,7 +65,7 @@ def video_frames(path):
             return
 
 
-def run_camera(port, path):
+def run_camera(host, port, path):
     from flask import Flask, Response
 
     app = Flask(f"fake{port}")
@@ -76,7 +78,7 @@ def run_camera(port, path):
     def stream():
         return Response(video_frames(path), mimetype="multipart/x-mixed-replace; boundary=frame")
 
-    app.run(host="127.0.0.1", port=port, threaded=True)
+    app.run(host=host, port=port, threaded=True)
 
 
 if __name__ == "__main__":
@@ -96,9 +98,10 @@ if __name__ == "__main__":
             raise SystemExit(f"첫 장면을 읽지 못했습니다: {path.name}. 재생 가능한 MP4인지 확인해 주세요.")
         paths.append(path)
 
-    for index, path in enumerate(paths):
-        port = 8101 + index
-        print(f"등록 주소: 127.0.0.1:{port} · {path.name}", flush=True)
-        threading.Thread(target=run_camera, args=(port, path), daemon=True).start()
+    for host in HOSTS:
+        for index, path in enumerate(paths):
+            port = 8101 + index
+            print(f"등록 주소: {host}:{port} · {path.name}", flush=True)
+            threading.Thread(target=run_camera, args=(host, port, path), daemon=True).start()
     while True:
         time.sleep(1)
