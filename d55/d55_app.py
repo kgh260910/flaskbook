@@ -1,3 +1,6 @@
+# 카메라 여러 대를 한 화면에서 보고, 카메라마다 녹화하는 방송허브
+# 방송허브(카메라마다 일꾼 하나, 보는 사람은 같은 장면을 나눠 받는다)가 기본이고, 녹화 단추에 해당하
+# 방송허브의 화면용 장면에 YOLO 상자를 그린다.
 import ipaddress
 import threading
 import time
@@ -6,10 +9,10 @@ from pathlib import Path
 
 import cv2
 from flask import Flask, Response, jsonify, render_template, request
-
-
-
+from ultralytics import YOLO
 app = Flask(__name__)
+model = YOLO("yolo26n.pt")  # 시작할 때 모델 객체를 한번 만든다.
+model_lock = threading.Lock()  # 여러 일꾼이 모델을 동시에 호출하지 않게 한다.
 
 STREAM_URL = "http://{address}/stream"
 RECORD_DIR = Path(__file__).parent / "recordings" # 녹화 파일을 모으는 폴더
@@ -75,7 +78,11 @@ def read_camera(hub, url, name) -> None:  # 반환 없음. 일꾼으로 돌며 �
                 writer.release()
                 writer = None
 
-            encoded, buffer = cv2.imencode(".jpg", frame)
+            with model_lock:
+                results = model(frame, verbose=False)
+            result = results[0]
+            preview = result.plot()  # 상자를 그린 화면용 장면(녹화는 원본)
+            encoded, buffer = cv2.imencode(".jpg", preview)
             if encoded:
                 with hub["condition"]:
                     hub["number"] += 1
